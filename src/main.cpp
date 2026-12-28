@@ -20,6 +20,11 @@ static void zoomer(PlayLayer* layer, float facteur) {
     float ancien = layer->getScale();
     float nouveau = std::clamp(ancien * facteur, ZOOM_MIN, ZOOM_MAX);
 
+    // Revient pile a x1 quand on le traverse
+    if ((ancien - 1.f) * (nouveau - 1.f) < 0.f || std::abs(nouveau - 1.f) < 0.01f) {
+        nouveau = 1.f;
+    }
+
     auto centre = CCDirector::get()->getWinSize() / 2;
     auto souris = getMousePos();
     auto ecart = souris - ccp(centre.width, centre.height);
@@ -33,6 +38,11 @@ static void zoomer(PlayLayer* layer, float facteur) {
 
     layer->setScale(nouveau);
     layer->setPosition(pos);
+
+    // Cache le menu pause tant qu'on est zoome
+    if (auto menu = CCScene::get()->getChildByType<PauseLayer>(0)) {
+        menu->setVisible(nouveau == 1.f);
+    }
 }
 
 class $modify(CCMouseDispatcher) {
